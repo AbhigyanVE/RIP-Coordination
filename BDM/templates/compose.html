@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>New message</h1>
+<form method="post" action="/compose" class="card" style="padding:24px 28px">
+  <label>To</label>
+  <input name="to" list="contacts" value="{{ to }}" required>
+  <datalist id="contacts">{% for c in contacts %}<option value="{{ c }}">{% endfor %}</datalist>
+  <label>Cc (always added)</label>
+  <input value="{{ cc }}" readonly>
+  <label>Requirement ID (optional)</label>
+  <input name="req_id" value="{{ req_id }}">
+  <label>Subject</label>
+  <input name="subject" value="{{ subject }}" required>
+  <label>Message</label>
+  <textarea name="body" required></textarea>
+  <div style="margin-top:16px"><button>Send</button></div>
+</form>
+{% endblock %}

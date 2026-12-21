@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block login %}
+<div style="display:flex;justify-content:center;align-items:center;min-height:100vh">
+  <form method="post" action="/login" class="card" style="width:360px;padding:28px">
+    <h1>RIP Coordination</h1>
+    {% if error %}<div class="err">Wrong credentials</div>{% endif %}
+    <label>Log in as</label>
+    <select name="role"><option value="bdm">BDM / TL</option><option value="cam">CAM</option></select>
+    <label>Username (BDM name or ID, or "cam")</label>
+    <input name="username" required>
+    <label>Password</label>
+    <input name="password" type="password" required>
+    <div style="margin-top:18px"><button style="width:100%">Log in</button></div>
+  </form>
+</div>
+{% endblock %}
