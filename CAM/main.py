@@ -1,22 +1,25 @@
 """CAM (Client Account Manager) Portal API - demo phase.
 
 Run with a SINGLE worker (CSV locks are in-process):
-    uvicorn main:app --host 0.0.0.0 --port 8000
+    uvicorn main:app --host 0.0.0.0 --port 8001
 """
 
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Optional
 
 from fastapi import APIRouter, FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
+import client_portal
 import services
 import storage
 from models import (
-    AssignRequest, BdmHandRaise, CamActionRequest, Dashboard, Email, ErrorOut, HandRaise,
+    AssignRequest, BdmHandRaise, CamActionRequest, ClientPortalStatus, Dashboard, Email, ErrorOut, HandRaise,
     HandRaiseRequest, Lead, LeadActionResult, LeadDetail, LeadStatus, PublishRequest,
     RejectRequest, Requirement, RequirementActionResult, RequirementDetail,
     ReviewStatus,
@@ -26,8 +29,8 @@ DESCRIPTION = """
 Backend for the **CAM (Client Account Manager) portal** – demo phase, CSV storage, no login.
 
 **Workflow**
-1. A client submits a **requirement** in the Client portal, which writes `requirements.csv`.
-   The CAM portal only reads that file. New requirements show `review_status = pending`.
+1. A client submits a **requirement** in the Client portal. The CAM portal reads it live from
+   the Client portal's `GET /api/integration/requirements` (API key). New ones are `pending`.
 2. The CAM **publishes** it (creates an `open` **lead**) or **rejects** it.
 3. BDMs/SDMs **raise hands** on open leads (BDM/SDM portal).
 4. The CAM reviews the hand raises (with timestamps) and **assigns** the lead manually →
@@ -41,8 +44,8 @@ Lead status: `open → assigned → paid`. Errors: 404 unknown id, 409 invalid s
 
 TAGS = [
     {"name": "Dashboard", "description": "Counts at a glance."},
-    {"name": "Requirements", "description": "Client requirements (read from the Client "
-                                             "portal's requirements.csv) awaiting CAM review."},
+    {"name": "Requirements", "description": "Client requirements (read live from the Client "
+                                             "portal's integration API) awaiting CAM review."},
     {"name": "Leads", "description": "Published requirements and their assignment lifecycle."},
     {"name": "Hand Raises", "description": "BDM/SDM interest in open leads."},
     {"name": "Emails", "description": "Mock email outbox log."},
@@ -84,9 +87,15 @@ async def service_error_handler(_: Request, exc: services.ServiceError) -> JSONR
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
 
 
+@app.exception_handler(client_portal.ClientPortalError)
+async def client_portal_error_handler(_: Request,
+                                      exc: client_portal.ClientPortalError) -> JSONResponse:
+    return JSONResponse(status_code=502, content={"detail": str(exc)})
+
+
 @app.get("/", include_in_schema=False)
 def root() -> RedirectResponse:
-    return RedirectResponse(url="/docs")
+    return RedirectResponse(url="/portal/")
 
 
 api = APIRouter(prefix="/api")
@@ -103,6 +112,13 @@ def get_dashboard():
 
 
 # --------------------------------------------------------------------------- Requirements
+
+@api.get("/client-portal/status", tags=["Requirements"],
+         summary="Connection to the Client portal's requirements API",
+         response_model=ClientPortalStatus)
+def get_client_portal_status():
+    return client_portal.status()
+
 
 @api.get("/requirements", tags=["Requirements"], summary="List requirements",
          response_model=list[Requirement])
@@ -204,3 +220,7 @@ def list_emails():
 
 
 app.include_router(api)
+
+# CAM frontend (plain HTML/JS) at /portal/, calling the API above on the same origin.
+app.mount("/portal", StaticFiles(directory=Path(__file__).resolve().parent / "frontend",
+                                 html=True), name="portal")

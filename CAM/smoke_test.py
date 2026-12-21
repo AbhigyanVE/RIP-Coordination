@@ -1,8 +1,8 @@
 """Acceptance checks (spec section 11).
 
-Runs against a temporary data folder seeded with the section 9 seed data (the test writes
-requirements.csv itself, standing in for the Client portal), so the real data/ folder is
-never touched. Usage:  python smoke_test.py
+Runs against a temporary data folder seeded with the section 9 seed data, so the real data/
+folder is never touched. Requirements come from a fake Client portal (its
+/api/integration/requirements answer is simulated in-process). Usage:  python smoke_test.py
 """
 
 from __future__ import annotations
@@ -15,19 +15,53 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+import urllib.error
+
+import client_portal
 import storage
 
 TMP = Path(tempfile.mkdtemp(prefix="cam_smoke_"))
 storage.DATA_DIR = TMP
-storage.REQUIREMENTS_PATH = None  # use TMP/requirements.csv, ignore CAM_REQUIREMENTS_CSV
 
-# Stand-in for the Client portal: it owns requirements.csv (the CAM portal only reads it).
-REQUIREMENTS_CSV = """req_id,client_name,title,description,technology,created_at
-R001,Acme Corp,Chatbot for support,Need an AI chatbot for customer queries,AI,2026-12-21 10:00
-R002,Blue Retail,E-commerce site,Online store with payments,PHP,2026-12-21 10:05
-R003,Green Foods,Mobile ordering app,Grocery ordering app,Flutter,2026-12-21 10:10
-"""
-(TMP / "requirements.csv").write_text(REQUIREMENTS_CSV, encoding="utf-8")
+# Section 9 test fixtures: lead L001 on R001 with two hand raises (the real portal seeds nothing).
+(TMP / "leads.csv").write_text(
+    "lead_id,req_id,cam_name,status,assigned_to,posted_at,assigned_at\n"
+    "L001,R001,CAM_Rahul,open,,2026-12-21 10:30,\n", encoding="utf-8")
+(TMP / "hand_raises.csv").write_text(
+    "lead_id,bdm_id,raised_at\n"
+    "L001,B017,2026-12-21 10:31:05\n"
+    "L001,B042,2026-12-21 10:31:40\n", encoding="utf-8")
+
+# Stand-in for the Client portal's GET /api/integration/requirements (RequirementResponse rows).
+TEST_KEY = "test-integration-key-0123456789abcdef"
+CLIENT_REQS = [
+    {"req_id": "R001", "user_id": 1, "client_username": "Asha Rao",
+     "client_email": "asha@acme.example", "client_name": "Acme Corp", "title": "Chatbot for support",
+     "description": "Need an AI chatbot for customer queries", "technology": "AI",
+     "created_at": "2026-12-21 10:00"},
+    {"req_id": "R002", "user_id": 1, "client_name": "Blue Retail", "title": "E-commerce site",
+     "description": "Online store with payments", "technology": "PHP",
+     "created_at": "2026-12-21 10:05"},
+    {"req_id": "R003", "user_id": 2, "client_name": "Green Foods", "title": "Mobile ordering app",
+     "description": "Grocery ordering app", "technology": "Flutter",
+     "created_at": "2026-12-21 10:10"},
+]
+FAKE = {"up": True, "calls": 0}
+
+
+def fake_client_portal(url: str, headers: dict) -> list:
+    FAKE["calls"] += 1
+    assert url == client_portal.BASE_URL + "/api/integration/requirements", url
+    if not FAKE["up"]:
+        raise urllib.error.URLError("connection refused")
+    if headers.get("X-API-Key") != TEST_KEY:
+        raise urllib.error.HTTPError(url, 401, "Invalid API key", None, None)
+    return [dict(r) for r in CLIENT_REQS]
+
+
+client_portal.API_KEY = TEST_KEY
+client_portal._http_get = fake_client_portal
+client_portal.reset()
 
 from main import app  # noqa: E402  (import after DATA_DIR is redirected)
 
@@ -155,7 +189,8 @@ def run() -> None:
         d = client.get("/api/dashboard").json()
         assert d["leads_by_status"] == {"open": 1, "assigned": 0, "paid": 1}
         assert d["leads_awaiting_cam_decision"] == 1 and d["pending_hand_raises"] == 21
-        assert client.get("/", follow_redirects=False).headers["location"] == "/docs"
+        assert client.get("/", follow_redirects=False).headers["location"] == "/portal/"
+        assert client.get("/portal/").status_code == 200
 
         # extras: reject flow (stored in CAM-only rejections.csv)
         r = client.post("/api/requirements/R003/reject", json={**CAM, "review_note": "unclear"})
@@ -163,15 +198,37 @@ def run() -> None:
         assert r.json()["requirement"]["review_note"] == "unclear"
         assert client.post("/api/requirements/R003/publish", json=CAM).status_code == 409
 
-        # extras: requirements.csv is read-only for the CAM portal (byte-for-byte unchanged)
-        assert (TMP / "requirements.csv").read_text(encoding="utf-8") == REQUIREMENTS_CSV
+        # extras: requirements are read-only for the CAM portal and never stored as a file
         assert client.post("/api/requirements", json={"title": "x"}).status_code == 405
+        assert not (TMP / "requirements.csv").exists()
 
-        # extras: a requirement the Client portal adds later shows up as pending
-        with open(TMP / "requirements.csv", "a", encoding="utf-8") as fh:
-            fh.write("R004,Late Co,New site,Added by client portal,React,2026-12-21 11:00\n")
+        # extras: a requirement the Client portal adds later shows up as pending (no restart)
+        CLIENT_REQS.append({"req_id": "R004", "user_id": 3, "client_name": "Late Co",
+                            "title": "New site", "description": "Added by client portal",
+                            "technology": "React", "created_at": "2026-12-21 11:00"})
         r4 = client.get("/api/requirements/R004").json()["requirement"]
         assert r4["review_status"] == "pending" and r4["client_name"] == "Late Co"
+        r1 = client.get("/api/requirements/R001").json()
+        assert r1["requirement"]["client_email"] == "asha@acme.example"
+        assert r1["requirement"]["client_username"] == "Asha Rao"
+        assert r1["lead"]["client_email"] == "asha@acme.example"
+        st = client.get("/api/client-portal/status").json()
+        assert st["connected"] and st["requirement_count"] == 4 and not st["using_cached_data"]
+
+        # extras: Client portal down -> last good data is reused and reported
+        FAKE["up"] = False
+        assert len(client.get("/api/requirements").json()) == 4
+        st = client.get("/api/client-portal/status").json()
+        assert not st["connected"] and st["using_cached_data"] and "not reachable" in st["last_error"]
+        FAKE["up"] = True
+
+        # extras: wrong API key and nothing cached -> 502 with a clear message
+        client_portal.reset()
+        client_portal.API_KEY = "wrong-key"
+        r = client.get("/api/requirements")
+        assert r.status_code == 502 and "API key" in r.json()["detail"], r.text
+        client_portal.API_KEY = TEST_KEY
+        assert len(client.get("/api/requirements").json()) == 4
 
         # extras: shared CSVs keep exactly the agreed structure
         expected = {
@@ -181,7 +238,7 @@ def run() -> None:
         for name, header in expected.items():
             first = (TMP / f"{name}.csv").read_text(encoding="utf-8").splitlines()[0]
             assert first == header, (name, first)
-        print("  [PASS] extras: 404s, dashboard, reject, requirements.csv read-only, exact headers")
+        print("  [PASS] extras: 404s, dashboard, reject, live client API, fallback, 502, headers")
 
 
 if __name__ == "__main__":

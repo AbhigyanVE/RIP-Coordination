@@ -74,6 +74,9 @@ class Requirement(BaseModel):
     description: str
     technology: str
     created_at: str
+    user_id: str = Field(default="", description="Client portal account id of the submitter")
+    client_username: str = Field(default="", description="Submitting client's account name")
+    client_email: str = Field(default="", description="Submitting client's account email")
     review_status: str = Field(description="Derived: pending | published | rejected")
     review_note: str = Field(default="", description="CAM note when rejected")
     lead_id: Optional[str] = Field(default=None, description="Set once published")
@@ -106,6 +109,8 @@ class Lead(BaseModel):
     email_status: str = Field(description="Derived from outbox: not_sent | sent | failed")
     email_sent_at: str = ""
     client_name: str = ""
+    client_username: str = ""
+    client_email: str = ""
     title: str = ""
     technology: str = ""
     hand_raise_count: int = 0
@@ -139,6 +144,16 @@ class Email(BaseModel):
     subject: str
     body: str
     sent_at: str
+
+
+class ClientPortalStatus(BaseModel):
+    client_portal_url: str
+    connected: bool
+    api_key_configured: bool
+    using_cached_data: bool = Field(description="True if the last fetch failed and older data is shown")
+    last_synced_at: Optional[str]
+    last_error: Optional[str]
+    requirement_count: int
 
 
 class Dashboard(BaseModel):

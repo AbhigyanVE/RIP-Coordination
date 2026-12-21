@@ -103,6 +103,8 @@ class Snapshot:
             "email_status": email_status,
             "email_sent_at": email["sent_at"] if email else "",
             "client_name": req.get("client_name", ""),
+            "client_username": req.get("client_username", ""),
+            "client_email": req.get("client_email", ""),
             "title": req.get("title", ""),
             "technology": req.get("technology", ""),
             "hand_raise_count": count,

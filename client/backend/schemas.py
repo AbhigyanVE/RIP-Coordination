@@ -126,3 +126,18 @@ class RequirementResponse(
     user_id: int
 
     created_at: str
+
+
+# =====================================
+# INTEGRATION RESPONSE (SECOND PORTAL)
+# Requirement plus the submitting client's
+# account name and email.
+# =====================================
+
+class IntegrationRequirementResponse(
+    RequirementResponse
+):
+
+    client_username: str = ""
+
+    client_email: str = ""

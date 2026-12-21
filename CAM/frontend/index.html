@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAM Portal – Client Requirements</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>CAM Portal</h1>
+      <p class="subtitle">Client requirements, read live from the Client portal</p>
+    </div>
+    <div class="topbar-actions">
+      <label class="cam-name">
+        CAM name
+        <input id="camName" type="text" maxlength="100" placeholder="e.g. CAM_Rahul">
+      </label>
+      <button id="refreshBtn" class="btn">Refresh</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="sourceBanner" class="banner" hidden></div>
+
+    <section class="tiles">
+      <button class="tile active" data-filter="">
+        <span class="tile-value" id="countAll">–</span><span class="tile-label">All</span>
+      </button>
+      <button class="tile" data-filter="pending">
+        <span class="tile-value" id="countPending">–</span><span class="tile-label">Pending review</span>
+      </button>
+      <button class="tile" data-filter="published">
+        <span class="tile-value" id="countPublished">–</span><span class="tile-label">Published</span>
+      </button>
+      <button class="tile" data-filter="rejected">
+        <span class="tile-value" id="countRejected">–</span><span class="tile-label">Rejected</span>
+      </button>
+    </section>
+
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search by ID, client, username, email, title or technology">
+      <span id="syncInfo" class="muted"></span>
+    </div>
+
+    <div class="layout">
+      <section class="card table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Client</th><th>Submitted by</th><th>Title</th><th>Technology</th>
+              <th>Submitted</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="reqBody">
+            <tr><td colspan="7" class="empty">Loading requirements…</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <aside class="card detail" id="detail">
+        <p class="muted">Select a requirement to see its details.</p>
+      </aside>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -26,7 +26,8 @@ from backend.schemas import (
     LoginRequest,
     RequirementCreate,
     RequirementUpdate,
-    RequirementResponse
+    RequirementResponse,
+    IntegrationRequirementResponse
 )
 
 from backend.auth import (
@@ -514,14 +515,41 @@ def delete_requirement(
 
     "/api/integration/requirements",
 
-    response_model=list[RequirementResponse],
+    response_model=list[IntegrationRequirementResponse],
 
     dependencies=[Depends(verify_api_key)]
 )
 def integration_requirements():
 
-    # Second portal can retrieve all client requirements.
-    return get_requirements()
+    # Second portal can retrieve all client requirements,
+    # with the submitting client's name and email
+    # (never the password hash).
+    users_by_id = {
+
+        str(user["id"]): user
+
+        for user in get_users()
+    }
+
+    results = []
+
+    for requirement in get_requirements():
+
+        user = users_by_id.get(
+            str(requirement.get("user_id", "")),
+            {}
+        )
+
+        results.append({
+
+            **requirement,
+
+            "client_username": user.get("name", ""),
+
+            "client_email": user.get("email", "")
+        })
+
+    return results
 
 
 # =====================================

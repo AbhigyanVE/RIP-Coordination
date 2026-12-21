@@ -1,7 +1,9 @@
 """CSV storage layer. ALL file access goes through this module.
 
+Requirements are NOT stored here: they are fetched live from the Client portal's
+GET /api/integration/requirements (see client_portal.py). read_rows(REQUIREMENTS) returns them.
+
 Shared CSVs use exactly the agreed structure (no extra columns):
-    requirements.csv  req_id,client_name,title,description,technology,created_at   (Client)
     leads.csv         lead_id,req_id,cam_name,status,assigned_to,posted_at,assigned_at (CAM)
     hand_raises.csv   lead_id,bdm_id,raised_at                                      (BDM/TL)
 CAM-only files:
@@ -28,6 +30,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Iterator
 
+import client_portal
+
 # India has no DST, so a fixed offset is exact and avoids needing tzdata on Windows.
 IST = timezone(timedelta(hours=5, minutes=30), "Asia/Kolkata")
 
@@ -37,12 +41,7 @@ DATA_DIR = Path(os.environ.get("CAM_DATA_DIR", Path(__file__).resolve().parent /
 REQUIREMENTS = "requirements"
 REJECTIONS = "rejections"
 
-# requirements.csv is owned by the Client portal: the CAM portal only READS it, never writes,
-# seeds or migrates it. Point CAM_REQUIREMENTS_CSV at the teammate's file; if unset, the
-# file is read from DATA_DIR/requirements.csv.
-REQUIREMENTS_PATH: Path | None = (
-    Path(os.environ["CAM_REQUIREMENTS_CSV"]) if os.environ.get("CAM_REQUIREMENTS_CSV") else None
-)
+# Requirements are owned by the Client portal and read through its integration API only.
 READ_ONLY = {REQUIREMENTS}
 LEADS = "leads"
 HAND_RAISES = "hand_raises"
@@ -56,19 +55,9 @@ COLUMNS: dict[str, list[str]] = {
     OUTBOX: ["email_id", "lead_id", "to", "subject", "body", "sent_at"],
 }
 
-# Seed data for the CAM-owned files only (requirements.csv comes from the Client portal).
-SEED: dict[str, list[dict[str, str]]] = {
-    REJECTIONS: [],
-    LEADS: [
-        {"lead_id": "L001", "req_id": "R001", "cam_name": "CAM_Rahul", "status": "open",
-         "assigned_to": "", "posted_at": "2026-12-21 10:30", "assigned_at": ""},
-    ],
-    HAND_RAISES: [
-        {"lead_id": "L001", "bdm_id": "B017", "raised_at": "2026-12-21 10:31:05"},
-        {"lead_id": "L001", "bdm_id": "B042", "raised_at": "2026-12-21 10:31:40"},
-    ],
-    OUTBOX: [],
-}
+# CAM-owned files start empty (header only): every lead must come from a real Client portal
+# requirement that a CAM published, so no demo rows are seeded.
+SEED: dict[str, list[dict[str, str]]] = {REJECTIONS: [], LEADS: [], HAND_RAISES: [], OUTBOX: []}
 
 LOCK_ORDER = [REQUIREMENTS, REJECTIONS, LEADS, HAND_RAISES, OUTBOX]
 _locks: dict[str, threading.RLock] = {name: threading.RLock() for name in LOCK_ORDER}
@@ -112,14 +101,12 @@ def locked(*names: str) -> Iterator[None]:
 # --------------------------------------------------------------------------- file I/O
 
 def _path(name: str) -> Path:
-    if name == REQUIREMENTS and REQUIREMENTS_PATH is not None:
-        return Path(REQUIREMENTS_PATH)
     return Path(DATA_DIR) / f"{name}.csv"
 
 
 def _check_writable(name: str) -> None:
     if name in READ_ONLY:
-        raise PermissionError(f"{name}.csv is owned by another portal; the CAM portal only reads it")
+        raise PermissionError(f"{name} are owned by the Client portal; the CAM portal only reads them")
 
 
 def _read_header(name: str) -> list[str] | None:
@@ -133,10 +120,13 @@ def _read_header(name: str) -> list[str] | None:
 def read_rows(name: str) -> list[dict[str, str]]:
     """Read all rows of a CSV file (only the agreed columns; missing values become '').
 
+    REQUIREMENTS is special: it is fetched live from the Client portal API, not from a file.
     Rows without the first (id) column are skipped, e.g. blank lines in a teammate's file.
     Retries briefly if another program (the Client portal, Excel, OneDrive) holds the file.
     """
     with _locks[name]:
+        if name == REQUIREMENTS:
+            return client_portal.fetch_requirements()
         path = _path(name)
         key = COLUMNS[name][0]
         for attempt in range(20):
@@ -220,13 +210,16 @@ def append_row(name: str, row: dict[str, str]) -> None:
 
 
 def init_storage() -> None:
-    """Create missing CAM-owned CSV files (header + seed data) and normalise any whose header
-    differs from the agreed structure. requirements.csv is never touched, only checked."""
+    """Create missing CAM-owned CSV files (header only) and normalise any whose header
+    differs from the agreed structure. Requirements live in the Client portal: only a
+    connection check is made (a failure is a warning, the CAM portal still starts)."""
     Path(DATA_DIR).mkdir(parents=True, exist_ok=True)
-    req_path = _path(REQUIREMENTS)
-    if not req_path.exists():
-        print(f"[WARN] requirements file not found: {req_path} - no requirements will be "
-              f"listed until the Client portal creates it (or set CAM_REQUIREMENTS_CSV).",
+    try:
+        count = len(client_portal.fetch_requirements())
+        print(f"[INFO] Client portal OK at {client_portal.BASE_URL}: {count} requirement(s)",
+              flush=True)
+    except client_portal.ClientPortalError as exc:
+        print(f"[WARN] {exc} - requirements will load once the Client portal is reachable.",
               flush=True)
     for name in LOCK_ORDER:
         if name in READ_ONLY:
