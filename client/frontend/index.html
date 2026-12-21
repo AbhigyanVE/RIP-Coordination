@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | Client Portal</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body data-page="auth" class="auth-page">
+  <main class="auth-card">
+    <a class="brand" href="./"><span class="brand-mark">C</span> Client Portal</a>
+    <h1 id="auth-heading">Welcome back</h1>
+    <p class="muted" id="auth-subtitle">Sign in to manage your requirements.</p>
+    <div class="tabs" aria-label="Account options">
+      <button type="button" id="login-tab" class="selected" aria-pressed="true">Sign in</button>
+      <button type="button" id="register-tab" aria-pressed="false">Register</button>
+    </div>
+    <form id="auth-form">
+      <label id="name-field" hidden>Full name<input name="name" autocomplete="name" maxlength="150" placeholder="Your name"></label>
+      <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@company.com"></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required maxlength="256" placeholder="Enter password"></label>
+      <label id="confirm-field" hidden>Confirm password<input type="password" name="confirm_password" autocomplete="new-password" maxlength="256"></label>
+      <p id="password-hint" class="muted" hidden>Use at least 12 characters.</p>
+      <p id="auth-message" class="message" role="status" aria-live="polite"></p>
+      <button type="submit" class="primary full" id="auth-submit">Sign in</button>
+    </form>
+  </main>
+</body>
+</html>
