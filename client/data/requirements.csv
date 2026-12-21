@@ -1,0 +1,31 @@
+req_id,user_id,client_name,title,description,technology,created_at
+R001,1,Acme Corp,Chatbot for support,Build a chatbot that answers common customer questions from approved help articles and escalates unresolved queries to a human agent.,"AI, Python, FastAPI",2026-12-21 10:02
+R002,2,Blue Retail,E-commerce site,"Create an online store with a product catalog, shopping cart, payment gateway, order tracking and an administration panel.","PHP, Laravel, MySQL",2026-12-21 10:04
+R003,3,Cedar Health,Appointment booking portal,"Develop a portal for appointment booking, staff availability, confirmations and rescheduling. Protect customer records with access controls.","Python, FastAPI, HTML",2026-12-21 10:06
+R004,4,Orbit Logistics,Shipment tracking application,"Build a shipment dashboard showing delivery milestones, tracking references, estimated arrival and exception notifications.","Node.js, PostgreSQL",2026-12-21 10:08
+R005,5,Silverline Education,Learning management platform,"Create a course portal with lesson access, quizzes, progress tracking and instructor-managed content.","Django, JavaScript",2026-12-21 10:10
+R006,6,Greenfield Energy,Solar proposal generator,"Develop a system to prepare solar installation proposals using project details, equipment selections and energy estimates.","Python, PDF Generation",2026-12-21 10:12
+R007,7,Northstar Consulting,Business Central integration,"Integrate Microsoft Dynamics 365 Business Central with an existing order system, including validation and error reporting.","Dynamics 365 Business Central, AL, REST API",2026-12-21 10:14
+R008,8,Harbor Finance,Invoice reconciliation tool,"Compare invoice and payment records, highlight mismatches and allow authorized staff to review exceptions.","Python, Excel, SQL",2026-12-21 10:16
+R009,9,UrbanNest Properties,Property listing website,"Develop a responsive listing website with location filters, image galleries, enquiry forms and listing management.","WordPress, PHP",2026-12-21 10:18
+R010,10,SwiftServe Hospitality,Restaurant reservation system,"Create a table reservation system with availability, booking confirmations, cancellations and staff access.","React, FastAPI",2026-12-21 10:20
+R011,11,Summit Manufacturing,Inventory management portal,"Track inventory receipts, issues, stock balances and reorder alerts across multiple warehouses.","ASP.NET Core, SQL Server",2026-12-21 10:22
+R012,12,BrightPath Services,Employee onboarding workflow,"Automate onboarding checklists, document collection, task assignments and completion notifications.","Power Apps, Power Automate",2026-12-21 10:24
+R013,13,Mirror Media,Social media content planner,"Build a shared content calendar with draft management, approval workflows and publish schedules.","React, Node.js",2026-12-21 10:26
+R014,14,Alpine Travel,Tour booking website,"Develop a tour catalog with itinerary details, availability requests, booking enquiry forms and an admin interface.","HTML, CSS, JavaScript, FastAPI",2026-12-21 10:28
+R015,15,Coastline Analytics,Business reporting dashboard,"Create interactive sales and operations reports with date filters, summary metrics and downloadable reports.","Power BI, SQL",2026-12-21 10:30
+R016,16,Pinecone Software,API test automation,"Build automated API tests for critical workflows, generate test reports and integrate them into the delivery pipeline.","Python, Pytest, GitHub Actions",2026-12-21 10:32
+R017,17,Falcon Cloud,CI/CD deployment automation,"Set up repeatable container builds, automated test execution, deployment approvals and rollback procedures.","Docker, Kubernetes, GitHub Actions",2026-12-21 10:34
+R018,18,Terra Commerce,Shopify store customization,"Customize product pages, improve mobile navigation, implement filtering and configure approved third-party integrations.","Shopify, Liquid, JavaScript",2026-12-21 10:36
+R019,19,Midas Support,Helpdesk ticketing portal,"Create a portal for issue submission, ticket assignment, status tracking, attachments and resolution notifications.","Python, FastAPI, PostgreSQL",2026-12-21 10:38
+R020,20,Nova Connect,Client coordination automation,"Retrieve client requirements through a secure API, assign them to the appropriate team and track correspondence and follow-up reminders.","Python, FastAPI, REST API",2026-12-21 10:40
+R021,1,Acme Corp,Customer feedback analytics,"Create a reporting tool that groups support feedback by topic, tracks satisfaction and exports monthly summaries.","Python, Power BI",2026-12-21 10:42
+R022,2,Blue Retail,Return and refund portal,"Let shoppers request returns, track approval status and receive refund notifications.","PHP, Laravel",2026-12-21 10:44
+R023,3,Cedar Health,Staff availability calendar,Build a staff scheduling tool with availability rules and booking conflict checks.,"Python, JavaScript",2026-12-21 10:46
+R024,4,Orbit Logistics,Proof of delivery mobile app,"Allow delivery staff to record proof of delivery, take photos and report failed deliveries.","Flutter, REST API",2026-12-21 10:48
+R025,5,Silverline Education,Online assessment tool,"Create timed assessments with question banks, automated grading and learner progress exports.","Django, PostgreSQL",2026-12-21 10:50
+R026,6,Greenfield Energy,Solar asset maintenance tracker,"Record maintenance tasks, inspection schedules and equipment issue history for solar sites.","Python, FastAPI",2026-12-21 10:52
+R027,7,Northstar Consulting,Customer account migration,Import customer records into Business Central with field validation and migration exception reports.,"Dynamics 365 BC, AL",2026-12-21 10:54
+R028,8,Harbor Finance,Expense approval workflow,"Capture expense claims, route requests for approval and export approved transactions.","Power Apps, Power Automate",2026-12-21 10:56
+R029,9,UrbanNest Properties,Property enquiry management,Route property enquiries to sales agents and record enquiry follow-ups.,"WordPress, PHP",2026-12-21 10:58
+R030,10,SwiftServe Hospitality,Digital menu management,Provide a web interface for publishing restaurant menus with availability and price updates.,"React, JavaScript",2026-12-21 11:00

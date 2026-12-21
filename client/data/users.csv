@@ -1,0 +1,21 @@
+id,name,email,password_hash,is_active,created_at
+1,Acme Corp,client01@example.com,"$argon2id$v=19$m=65536,t=3,p=4$RQePSgk8GtAFrlzxxnmlXw$BSIQ5aQpsruMSq54B7t2oNx0UgMxhgnUF1drPk2f43E",true,2026-12-21 09:01
+2,Blue Retail,client02@example.com,"$argon2id$v=19$m=65536,t=3,p=4$Qv6wtzaftw3xbgsoAlHZQQ$ClnkJjUXv8slfg+rJEfZkHnx7wmQZqHEVV9/QbhXpwI",true,2026-12-21 09:02
+3,Cedar Health,client03@example.com,"$argon2id$v=19$m=65536,t=3,p=4$rT/xFw8Cyr1MfAlqQD79jA$qnugjeVmhpJqdsADSxfQUxI843qpvb2NkODOps/JkKA",true,2026-12-21 09:03
+4,Orbit Logistics,client04@example.com,"$argon2id$v=19$m=65536,t=3,p=4$CyeJJbttbFxNTE3kF4gkwA$3v6VqNUE6zG427Q4gANYvnFyBI9DmKzsSn0qrH4D0n4",true,2026-12-21 09:04
+5,Silverline Education,client05@example.com,"$argon2id$v=19$m=65536,t=3,p=4$aHe6Dum6JLBulJQUu2Jb1Q$Cgjw9dgRX1imraKCHTBAs69Mc4owQwvGb3SLmp8b/mo",true,2026-12-21 09:05
+6,Greenfield Energy,client06@example.com,"$argon2id$v=19$m=65536,t=3,p=4$4jxXVknXAP7AKp82E7cQGg$lN5ujEPeQ3f9wvSjV9H0CueDRCz/8laSD2xC/F8GCn8",true,2026-12-21 09:06
+7,Northstar Consulting,client07@example.com,"$argon2id$v=19$m=65536,t=3,p=4$1dTTD2kzzuhwi7yQAkMZpg$oTa5kHADEBHj/Nq0MWco1dIP7XBtPWMGf3+uWEJyjHM",true,2026-12-21 09:07
+8,Harbor Finance,client08@example.com,"$argon2id$v=19$m=65536,t=3,p=4$ieHp7thRx+mdZV6rjK0MwA$0J98x2mwUvasWOqTw7y1aK6TrBCOo7plC4mT1yvOeWk",true,2026-12-21 09:08
+9,UrbanNest Properties,client09@example.com,"$argon2id$v=19$m=65536,t=3,p=4$wWB/BhLEXFiOqbnsBjJsQw$jjxCy/0pdtVzQETLVy8nTtywoIe0mu+lTmpufmOlsKg",true,2026-12-21 09:09
+10,SwiftServe Hospitality,client10@example.com,"$argon2id$v=19$m=65536,t=3,p=4$3ggUSQs8+kFEbjkd6DA1mQ$bajm2jPh+srEcJTkCNWjgGHQwMQn0ADYJLweQ+slgPs",true,2026-12-21 09:10
+11,Summit Manufacturing,client11@example.com,"$argon2id$v=19$m=65536,t=3,p=4$h1EyQSTf2UmCpyLOoOsiDg$WIvM2QEY8S9TMVzsUm+zAFTlMwm+Xwy2/08y49Zl7CA",true,2026-12-21 09:11
+12,BrightPath Services,client12@example.com,"$argon2id$v=19$m=65536,t=3,p=4$B4vt5gGHH1NmMT3hvshQDQ$poYASO6xUqp9KtPLB4g1PYLu0ulbpFPDRACybirWlWE",true,2026-12-21 09:12
+13,Mirror Media,client13@example.com,"$argon2id$v=19$m=65536,t=3,p=4$ytVAxxWqodg8BHSLZSkifA$MjdlMnK5GsQn+Rj6doe5ovfDWtp//SKc4CFoil+nb2U",true,2026-12-21 09:13
+14,Alpine Travel,client14@example.com,"$argon2id$v=19$m=65536,t=3,p=4$+O1uITFCSWpoKlOJZam73w$BaxPFdfPxMCn04ioA14XUCGXrp2FjxkuwXvRIhYBfS8",true,2026-12-21 09:14
+15,Coastline Analytics,client15@example.com,"$argon2id$v=19$m=65536,t=3,p=4$vqkhFACsdgsCeeCRppuzqA$wgz4QX6/he1wxiiL43QHpluAqTHTQQPXkS0MKo839C4",true,2026-12-21 09:15
+16,Pinecone Software,client16@example.com,"$argon2id$v=19$m=65536,t=3,p=4$+EViZcsH94VBGhF02IGvGw$AS2u59KZFnGOL8iERhjdkM06UWubbF/b3xl098sRCVc",true,2026-12-21 09:16
+17,Falcon Cloud,client17@example.com,"$argon2id$v=19$m=65536,t=3,p=4$mAm+5Cl/cqrylx6lvG3stA$iPrKaw4BXC7c7tfgV/s/N2kzu8HreXR7dSbCdj+uFdU",true,2026-12-21 09:17
+18,Terra Commerce,client18@example.com,"$argon2id$v=19$m=65536,t=3,p=4$GQIS+Q/ggd5fXq//Sgl6Dg$pR3t3b7oWz/dPTlMDlBdcOpIwB4JEXO8+VJWCECmiek",true,2026-12-21 09:18
+19,Midas Support,client19@example.com,"$argon2id$v=19$m=65536,t=3,p=4$nfE7ytrTomkbANvMKu7uDg$uP1tY9h91AgSnpwIiGPHcpADf2F9YAuTWkAroj3Vir8",true,2026-12-21 09:19
+20,Nova Connect,client20@example.com,"$argon2id$v=19$m=65536,t=3,p=4$5WwbOKkicJhjOXsHOe0Cxg$CoZ6tKr5D4gL3BpSVDeWTp9eqMTeXiGIEj6epyZUVQo",true,2026-12-21 09:20
