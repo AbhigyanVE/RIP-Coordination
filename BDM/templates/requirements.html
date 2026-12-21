@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>Requirements from CAM</h1>
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+<div class="card">
+  {% for r in reqs %}
+  <div class="row">
+    <div class="who2">{{ r.req_id }} · {{ r.client_name }}</div>
+    <div class="subj">{{ r.title }} <span class="tag gray">{{ r.technology }}</span>
+      <span>· {{ r.raised_by | length }} hand(s) raised</span></div>
+    <div>
+      {% if r.assigned_to == me.id %}
+        <span class="tag green">Assigned to you</span>
+        <a class="button small" href="/compose?to={{ cam | urlencode }}&subject={{ ('About ' ~ r.req_id ~ ': ' ~ r.title) | urlencode }}&req_id={{ r.req_id }}">Email CAM</a>
+      {% elif r.assigned_to %}
+        <span class="tag gray">Assigned to {{ r.assigned_to }}</span>
+      {% elif me.id in r.raised_by %}
+        <span class="tag">Hand raised</span>
+      {% else %}
+        <form method="post" action="/requirements/{{ r.req_id }}/raise" style="display:inline"><button class="small">Raise hand</button></form>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  {% if not error %}<div class="empty">No requirements yet</div>{% endif %}
+  {% endfor %}
+</div>
+{% endblock %}

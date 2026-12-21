@@ -1,0 +1,5 @@
+fastapi
+uvicorn[standard]
+pydantic
+# only needed for smoke_test.py (FastAPI's TestClient)
+httpx

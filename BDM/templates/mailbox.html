@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block main %}
+<h1>{{ "Inbox" if folder == "inbox" else "Sent" }}</h1>
+<div class="card">
+  {% for m in mails %}
+  <a class="row" href="/mail/{{ m.email_id }}">
+    <div class="who2">{{ m['from'] if folder == "inbox" else m.to }}</div>
+    <div class="subj">{% if m.req_id %}<span class="tag">{{ m.req_id }}</span> {% endif %}{{ m.subject }} <span>· {{ m.body[:60] }}</span></div>
+    <div class="time">{{ m.sent_at }}</div>
+  </a>
+  {% else %}
+  <div class="empty">No mail yet</div>
+  {% endfor %}
+</div>
+{% endblock %}

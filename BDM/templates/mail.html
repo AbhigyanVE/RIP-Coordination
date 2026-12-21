@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="card" style="padding:24px 28px">
+  <h1>{{ m.subject }} {% if m.req_id %}<span class="tag">{{ m.req_id }}</span>{% endif %}</h1>
+  <div class="meta">
+    <b>From:</b> {{ m['from'] }}<br>
+    <b>To:</b> {{ m.to }}<br>
+    <b>Cc:</b> {{ m.cc }}<br>
+    <b>Date:</b> {{ m.sent_at }}
+  </div>
+  <div class="body">{{ m.body }}</div>
+  {% set reply_to = m.to if m['from'] == me.email else m['from'] %}
+  <div style="margin-top:24px">
+    <a class="button" href="/compose?to={{ reply_to | urlencode }}&subject={{ ('Re: ' ~ m.subject) | urlencode }}&req_id={{ m.req_id }}">Reply</a>
+  </div>
+</div>
+{% endblock %}
