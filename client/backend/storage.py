@@ -7,9 +7,9 @@ from tempfile import NamedTemporaryFile
 from datetime import datetime, timezone, timedelta
 
 
-# ==============================
+# =====================================
 # FILE CONFIGURATION
-# ==============================
+# =====================================
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -23,8 +23,14 @@ SEQUENCE_FILE = DATA_DIR / "requirement_sequence.txt"
 
 LOCK = RLock()
 
-IST = timezone(timedelta(hours=5, minutes=30))
+IST = timezone(
+    timedelta(hours=5, minutes=30)
+)
 
+
+# =====================================
+# USER CSV STRUCTURE
+# =====================================
 
 USER_FIELDS = [
     "id",
@@ -36,8 +42,13 @@ USER_FIELDS = [
 ]
 
 
+# =====================================
+# REQUIREMENT CSV STRUCTURE
+# =====================================
+
 REQUIREMENT_FIELDS = [
     "req_id",
+    "user_id",
     "client_name",
     "title",
     "description",
@@ -46,9 +57,9 @@ REQUIREMENT_FIELDS = [
 ]
 
 
-# ==============================
+# =====================================
 # CURRENT TIMESTAMP
-# ==============================
+# =====================================
 
 def current_time():
 
@@ -57,9 +68,9 @@ def current_time():
     )
 
 
-# ==============================
+# =====================================
 # SAFE FILE WRITE
-# ==============================
+# =====================================
 
 def atomic_write(file_path, write_content):
 
@@ -96,7 +107,10 @@ def atomic_write(file_path, write_content):
 
                 os.fsync(file.fileno())
 
-            os.replace(temp_path, file_path)
+            os.replace(
+                temp_path,
+                file_path
+            )
 
         finally:
 
@@ -105,9 +119,9 @@ def atomic_write(file_path, write_content):
                 temp_path.unlink()
 
 
-# ==============================
-# CSV OPERATIONS
-# ==============================
+# =====================================
+# WRITE CSV FILE
+# =====================================
 
 def write_csv(file_path, fields, rows):
 
@@ -122,8 +136,15 @@ def write_csv(file_path, fields, rows):
 
         writer.writerows(rows)
 
-    atomic_write(file_path, write_content)
+    atomic_write(
+        file_path,
+        write_content
+    )
 
+
+# =====================================
+# READ CSV FILE
+# =====================================
 
 def read_csv(file_path):
 
@@ -137,16 +158,18 @@ def read_csv(file_path):
 
             newline="",
 
-            encoding="utf-8"
+            encoding="utf-8-sig"
 
         ) as file:
 
-            return list(csv.DictReader(file))
+            return list(
+                csv.DictReader(file)
+            )
 
 
-# ==============================
+# =====================================
 # INITIALIZE STORAGE
-# ==============================
+# =====================================
 
 def initialize_storage():
 
@@ -173,6 +196,43 @@ def initialize_storage():
                 []
             )
 
+        # Prevent starting with the old CSV structure.
+        with open(
+
+            REQUIREMENTS_FILE,
+
+            mode="r",
+
+            encoding="utf-8-sig",
+
+            newline=""
+
+        ) as file:
+
+            reader = csv.DictReader(file)
+
+            if reader.fieldnames != REQUIREMENT_FIELDS:
+
+                raise RuntimeError(
+                    "Invalid requirements.csv structure. "
+                    "Run migrate_requirements.py first."
+                )
+
+        # Ensure every requirement has a valid owner.
+        valid_user_ids = {
+            str(user["id"])
+            for user in get_users()
+        }
+
+        for requirement in get_requirements():
+
+            if requirement["user_id"] not in valid_user_ids:
+
+                raise RuntimeError(
+                    "Invalid user_id for requirement "
+                    + requirement["req_id"]
+                )
+
         if not SEQUENCE_FILE.exists():
 
             highest = highest_requirement_number(
@@ -180,78 +240,127 @@ def initialize_storage():
             )
 
             atomic_write(
+
                 SEQUENCE_FILE,
-                lambda file: file.write(str(highest))
+
+                lambda file: file.write(
+                    str(highest)
+                )
             )
 
 
-# ==============================
-# USER OPERATIONS
-# ==============================
+# =====================================
+# GET ALL USERS
+# =====================================
 
 def get_users():
 
-    return read_csv(USERS_FILE)
+    return read_csv(
+        USERS_FILE
+    )
 
+
+# =====================================
+# SAVE USERS
+# =====================================
 
 def save_users(users):
 
     write_csv(
+
         USERS_FILE,
+
         USER_FIELDS,
+
         users
     )
 
+
+# =====================================
+# GENERATE USER ID
+# =====================================
 
 def generate_user_id(users):
 
     return max(
 
-        (int(user["id"]) for user in users),
+        (
+            int(user["id"])
+            for user in users
+        ),
 
         default=0
 
     ) + 1
 
 
-# ==============================
-# REQUIREMENT OPERATIONS
-# ==============================
+# =====================================
+# GET ALL REQUIREMENTS
+# =====================================
 
 def get_requirements():
 
-    return read_csv(REQUIREMENTS_FILE)
+    return read_csv(
+        REQUIREMENTS_FILE
+    )
 
+
+# =====================================
+# SAVE REQUIREMENTS
+# =====================================
 
 def save_requirements(requirements):
 
     write_csv(
+
         REQUIREMENTS_FILE,
+
         REQUIREMENT_FIELDS,
+
         requirements
     )
 
+
+# =====================================
+# FIND HIGHEST REQUIREMENT NUMBER
+# =====================================
 
 def highest_requirement_number(requirements):
 
     numbers = []
 
-    for row in requirements:
+    for requirement in requirements:
 
-        req_id = row["req_id"]
+        req_id = requirement["req_id"]
 
-        if req_id.startswith("R") and req_id[1:].isdigit():
+        if (
+            req_id.startswith("R")
+            and req_id[1:].isdigit()
+        ):
 
-            numbers.append(int(req_id[1:]))
+            numbers.append(
+                int(req_id[1:])
+            )
 
-    return max(numbers, default=0)
+    return max(
+        numbers,
+        default=0
+    )
 
 
-def generate_requirement_ids(requirements, count):
+# =====================================
+# GENERATE REQUIREMENT IDs
+# =====================================
+
+def generate_requirement_ids(
+    requirements,
+    count
+):
 
     with LOCK:
 
         last_number = int(
+
             SEQUENCE_FILE.read_text(
                 encoding="utf-8"
             ).strip()
@@ -261,7 +370,9 @@ def generate_requirement_ids(requirements, count):
 
             last_number,
 
-            highest_requirement_number(requirements)
+            highest_requirement_number(
+                requirements
+            )
         )
 
         ids = [
