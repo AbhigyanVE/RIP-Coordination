@@ -552,7 +552,7 @@ def integration_requirements():
 
                 **requirement,
 
-                "user_name":
+                "client_username":
                     user_details["user_name"],
 
                 "client_email":

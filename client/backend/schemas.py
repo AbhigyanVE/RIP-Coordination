@@ -133,5 +133,5 @@ class RequirementResponse(RequirementCreate):
 class IntegrationRequirementResponse(
     RequirementResponse
 ):
-    user_name: str
+    client_username: str
     client_email: EmailStr
