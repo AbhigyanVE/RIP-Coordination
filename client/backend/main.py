@@ -58,7 +58,7 @@ app = FastAPI(
         "Client requirement management "
         "and portal integration"
     ),
-    version="1.1.0",
+    version="1.3.0",
     lifespan=lifespan
 )
 
@@ -139,11 +139,17 @@ def register(data: RegisterRequest):
             )
 
         new_user = {
+
             "id": generate_user_id(users),
+
             "name": name,
+
             "email": email,
+
             "password_hash": hashed_password,
+
             "is_active": "true",
+
             "created_at": current_time()
         }
 
@@ -152,10 +158,15 @@ def register(data: RegisterRequest):
         save_users(users)
 
     return {
+
         "message": "Registration successful",
+
         "user": {
+
             "id": new_user["id"],
+
             "name": new_user["name"],
+
             "email": new_user["email"]
         }
     }
@@ -174,15 +185,19 @@ def login(data: LoginRequest):
 
     user = next(
         (
-            item for item in users
+            item
+            for item in users
             if item["email"].lower() == email
         ),
         None
     )
 
     password_hash = (
+
         user["password_hash"]
+
         if user
+
         else DUMMY_PASSWORD_HASH
     )
 
@@ -207,12 +222,19 @@ def login(data: LoginRequest):
     )
 
     return {
+
         "message": "Login successful",
+
         "access_token": access_token,
+
         "token_type": "bearer",
+
         "user": {
+
             "id": int(user["id"]),
+
             "name": user["name"],
+
             "email": user["email"]
         }
     }
@@ -232,9 +254,13 @@ def create_requirements(
     current_user=Depends(get_current_user)
 ):
 
-    if not isinstance(data, list):
+    # Convert single requirement to a list.
+
+    if isinstance(data, RequirementCreate):
 
         data = [data]
+
+    # Validate number of requirements.
 
     if not data or len(data) > 100:
 
@@ -262,6 +288,8 @@ def create_requirements(
             new_requirement = {
 
                 "req_id": req_id,
+
+                # Identify the logged-in user.
 
                 "user_id": str(
                     current_user["id"]
@@ -295,7 +323,7 @@ def create_requirements(
 
 
 # =====================================
-# API 4: GET LOGGED-IN USER'S REQUIREMENTS
+# API 4: GET USER-SPECIFIC REQUIREMENTS
 # =====================================
 
 @app.get(
@@ -308,14 +336,19 @@ def list_requirements(
 
     requirements = get_requirements()
 
-    return [
+    user_requirements = [
+
         requirement
+
         for requirement in requirements
+
         if belongs_to_user(
             requirement,
             current_user
         )
     ]
+
+    return user_requirements
 
 
 # =====================================
@@ -381,6 +414,9 @@ def update_requirement(
                 )
             ):
 
+                # Update allowed fields only.
+                # req_id, user_id and created_at remain unchanged.
+
                 requirement.update(
                     data.model_dump()
                 )
@@ -414,9 +450,13 @@ def delete_requirement(
         requirements = get_requirements()
 
         updated_requirements = [
+
             requirement
+
             for requirement in requirements
+
             if not (
+
                 requirement["req_id"] == req_id
 
                 and belongs_to_user(
@@ -441,13 +481,16 @@ def delete_requirement(
         )
 
     return {
+
         "message": "Requirement deleted successfully",
+
         "req_id": req_id
     }
 
 
 # =====================================
 # API 8: SECOND PORTAL INTEGRATION
+# REQUIREMENT + USER NAME + CLIENT EMAIL
 # =====================================
 
 @app.get(
@@ -457,18 +500,80 @@ def delete_requirement(
 )
 def integration_requirements():
 
-    # Integration API returns all requirements.
-    # Protected using X-API-Key authentication.
+    with LOCK:
 
-    return get_requirements()
+        # Read both CSV files.
+
+        users = get_users()
+
+        requirements = get_requirements()
+
+        # Connect users with their requirements
+        # using the stored user_id.
+
+        user_mapping = {
+
+            str(user["id"]): {
+
+                "user_name": user["name"],
+
+                "client_email": user["email"]
+            }
+
+            for user in users
+        }
+
+        results = []
+
+        for requirement in requirements:
+
+            user_id = str(
+                requirement["user_id"]
+            )
+
+            user_details = user_mapping.get(
+                user_id
+            )
+
+            if not user_details:
+
+                raise HTTPException(
+                    status_code=500,
+                    detail=(
+                        "Requirement has an invalid "
+                        "or missing user association"
+                    )
+                )
+
+            # Add registered user's name and email.
+            # These fields are not duplicated in requirements.csv.
+
+            integration_requirement = {
+
+                **requirement,
+
+                "user_name":
+                    user_details["user_name"],
+
+                "client_email":
+                    user_details["client_email"]
+            }
+
+            results.append(
+                integration_requirement
+            )
+
+        return results
 
 
 # =====================================
-# SERVE FRONTEND
+# SERVE CLIENT FRONTEND
 # =====================================
 
 FRONTEND_DIR = (
+
     Path(__file__).resolve().parent.parent
+
     / "frontend"
 )
 

@@ -1,93 +1,368 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Requirements | Client Portal</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Requirements | Client Portal</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="script.js" defer></script>
 </head>
+
 <body data-page="requirements">
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="requirements.html"><span class="brand-mark">C</span> Client Portal</a>
-      <div class="account"><span id="user-name"></span><button id="logout" class="secondary" type="button">Sign out</button></div>
-    </div>
-  </header>
-  <main class="workspace">
-    <div class="page-heading">
-      <div><h1>Requirements</h1><p class="muted">Submit and manage client project requests.</p></div>
-      <button class="primary" type="button" id="open-create">+ Add requirements</button>
-    </div>
-    <p id="page-message" class="message" role="status" aria-live="polite"></p>
-    <section class="panel" id="create-panel" hidden>
-      <div class="section-title"><h2>New requirements</h2><button type="button" class="secondary" id="close-create">Close</button></div>
-      <form id="create-form">
-        <div id="requirement-fields"></div>
-        <div class="form-actions">
-          <button type="button" class="secondary" id="add-row">+ Add another requirement</button>
-          <button type="submit" class="primary" id="submit-rows">Submit requirements</button>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+
+            <a class="brand" href="requirements.html">
+                <span class="brand-mark">C</span>
+                Client Portal
+            </a>
+
+            <div class="account">
+
+                <span id="user-name"></span>
+
+                <button id="logout"
+                        class="secondary"
+                        type="button">
+                    Sign out
+                </button>
+
+            </div>
         </div>
-        <p id="create-message" class="message" role="status" aria-live="polite"></p>
-      </form>
-    </section>
-    <section class="panel list-panel">
-      <div class="list-header"><div><h2>All requirements</h2><p id="result-count" class="muted">Loading requirements…</p></div>
-        <div class="toolbar"><input id="search" type="search" aria-label="Search requirements" placeholder="Search requirements"><button class="secondary" type="button" id="refresh">Refresh</button></div>
-      </div>
-      <div class="table-wrap">
-        <table><thead><tr><th>ID</th><th>Client</th><th>Title &amp; description</th><th>Technology</th><th>Created (IST)</th><th>Actions</th></tr></thead><tbody id="requirements-body"></tbody></table>
-        <div id="empty-state" class="empty" hidden>No matching requirements.</div>
-      </div>
-    </section>
-  </main>
-  <template id="requirement-template">
-    <fieldset class="requirement-fields">
-      <legend>Requirement</legend>
-      <div class="field-grid">
-        <label>Client name<input name="client_name" required maxlength="150" placeholder="e.g. Acme Corp"></label>
-        <label>Title<input name="title" required maxlength="255" placeholder="e.g. Customer support chatbot"></label>
-        <label>Technology<input name="technology" required maxlength="150" placeholder="e.g. Python, AI"></label>
-        <label class="wide">Description<textarea name="description" required maxlength="20000" rows="4" placeholder="Describe the project and expected output"></textarea></label>
-      </div>
-      <button type="button" class="text-danger remove-row">Remove</button>
-    </fieldset>
-  </template>
-  <dialog id="edit-dialog">
-    <form id="edit-form">
-      <div class="section-title"><h2>Edit requirement <span id="edit-id"></span></h2><button class="secondary" type="button" id="close-edit">Close</button></div>
-      <label>Client name<input name="client_name" required maxlength="150"></label>
-      <label>
-    Primary Technology
+    </header>
 
-    <select name="primary_technology" required>
+    <main class="workspace">
 
-        <option value="">Select Primary Technology</option>
+        <div class="page-heading">
 
-        <option value="PHP">PHP</option>
+            <div>
+                <h1>Requirements</h1>
 
-        <option value="Java">Java</option>
+                <p class="muted">
+                    Submit and manage your project requests.
+                </p>
+            </div>
 
-        <option value="AI">AI</option>
+            <button class="primary"
+                    type="button"
+                    id="open-create">
+                + Add requirements
+            </button>
 
-        <option value="Python">Python</option>
+        </div>
 
-        <option value=".NET">.NET</option>
+        <p id="page-message"
+           class="message"
+           role="status"
+           aria-live="polite">
+        </p>
 
-        <option value="React">React</option>
+        <!-- ADD REQUIREMENTS -->
 
-        <option value="Mobile">Mobile</option>
+        <section class="panel"
+                 id="create-panel"
+                 hidden>
 
-        <option value="Other">Other</option>
+            <div class="section-title">
 
-    </select>
-</label>
-      <label>Title<input name="title" required maxlength="255"></label>
-      <label>Technology<input name="technology" required maxlength="150"></label>
-      <label>Description<textarea name="description" required maxlength="20000" rows="5"></textarea></label>
-      <p id="edit-message" class="message" role="status" aria-live="polite"></p>
-      <button class="primary full" type="submit" id="save-edit">Save changes</button>
-    </form>
-  </dialog>
+                <h2>New requirements</h2>
+
+                <button type="button"
+                        class="secondary"
+                        id="close-create">
+                    Close
+                </button>
+
+            </div>
+
+            <form id="create-form">
+
+                <div id="requirement-fields"></div>
+
+                <div class="form-actions">
+
+                    <button type="button"
+                            class="secondary"
+                            id="add-row">
+                        + Add another requirement
+                    </button>
+
+                    <button type="submit"
+                            class="primary"
+                            id="submit-rows">
+                        Submit requirements
+                    </button>
+
+                </div>
+
+                <p id="create-message"
+                   class="message"
+                   role="status"
+                   aria-live="polite">
+                </p>
+
+            </form>
+
+        </section>
+
+        <!-- REQUIREMENTS TABLE -->
+
+        <section class="panel list-panel">
+
+            <div class="list-header">
+
+                <div>
+
+                    <h2>My requirements</h2>
+
+                    <p id="result-count" class="muted">
+                        Loading requirements...
+                    </p>
+
+                </div>
+
+                <div class="toolbar">
+
+                    <input id="search"
+                           type="search"
+                           aria-label="Search requirements"
+                           placeholder="Search requirements">
+
+                    <button class="secondary"
+                            type="button"
+                            id="refresh">
+                        Refresh
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Client</th>
+                            <th>Title &amp; Description</th>
+                            <th>Technology</th>
+                            <th>Created (IST)</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="requirements-body"></tbody>
+
+                </table>
+
+                <div id="empty-state"
+                     class="empty"
+                     hidden>
+                    No matching requirements.
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- MULTIPLE REQUIREMENT TEMPLATE -->
+
+    <template id="requirement-template">
+
+        <fieldset class="requirement-fields">
+
+            <legend>Requirement</legend>
+
+            <div class="field-grid">
+
+                <label>
+                    Client name
+
+                    <input name="client_name"
+                           required
+                           maxlength="150"
+                           placeholder="e.g. Acme Corp">
+                </label>
+
+                <label>
+                    Title
+
+                    <input name="title"
+                           required
+                           maxlength="255"
+                           placeholder="e.g. Customer support chatbot">
+                </label>
+
+                <!-- PRIMARY TECHNOLOGY DROPDOWN -->
+
+                <label>
+                    Primary Technology
+
+                    <select name="primary_technology" required>
+
+                        <option value="" disabled selected>
+                            Select Primary Technology
+                        </option>
+
+                        <option value="PHP">PHP</option>
+
+                        <option value="Java">Java</option>
+
+                        <option value="AI">AI</option>
+
+                        <option value="Python">Python</option>
+
+                        <option value=".NET">.NET</option>
+
+                        <option value="React">React</option>
+
+                        <option value="Mobile">Mobile</option>
+
+                        <option value="Other">Other</option>
+
+                    </select>
+                </label>
+
+                <!-- EXISTING TECHNOLOGY DETAILS -->
+
+                <label>
+                    Technology Details
+
+                    <input name="technology"
+                           required
+                           maxlength="150"
+                           placeholder="e.g. PHP, Laravel, MySQL">
+                </label>
+
+                <label class="wide">
+                    Description
+
+                    <textarea name="description"
+                              required
+                              maxlength="20000"
+                              rows="4"
+                              placeholder="Describe the project and expected output"></textarea>
+                </label>
+
+            </div>
+
+            <button type="button"
+                    class="text-danger remove-row">
+                Remove
+            </button>
+
+        </fieldset>
+
+    </template>
+
+    <!-- EDIT REQUIREMENT MODAL -->
+
+    <dialog id="edit-dialog">
+
+        <form id="edit-form">
+
+            <div class="section-title">
+
+                <h2>
+                    Edit requirement
+                    <span id="edit-id"></span>
+                </h2>
+
+                <button class="secondary"
+                        type="button"
+                        id="close-edit">
+                    Close
+                </button>
+
+            </div>
+
+            <label>
+                Client name
+
+                <input name="client_name"
+                       required
+                       maxlength="150">
+            </label>
+
+            <label>
+                Title
+
+                <input name="title"
+                       required
+                       maxlength="255">
+            </label>
+
+            <!-- EDIT PRIMARY TECHNOLOGY -->
+
+            <label>
+                Primary Technology
+
+                <select name="primary_technology" required>
+
+                    <option value="" disabled>
+                        Select Primary Technology
+                    </option>
+
+                    <option value="PHP">PHP</option>
+
+                    <option value="Java">Java</option>
+
+                    <option value="AI">AI</option>
+
+                    <option value="Python">Python</option>
+
+                    <option value=".NET">.NET</option>
+
+                    <option value="React">React</option>
+
+                    <option value="Mobile">Mobile</option>
+
+                    <option value="Other">Other</option>
+
+                </select>
+            </label>
+
+            <label>
+                Technology Details
+
+                <input name="technology"
+                       required
+                       maxlength="150">
+            </label>
+
+            <label>
+                Description
+
+                <textarea name="description"
+                          required
+                          maxlength="20000"
+                          rows="5"></textarea>
+            </label>
+
+            <p id="edit-message"
+               class="message"
+               role="status"
+               aria-live="polite">
+            </p>
+
+            <button class="primary full"
+                    type="submit"
+                    id="save-edit">
+                Save changes
+            </button>
+
+        </form>
+
+    </dialog>
+
 </body>
 </html>

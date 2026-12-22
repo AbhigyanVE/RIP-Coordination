@@ -71,13 +71,19 @@ select {
     width: 100%;
     border: 1px solid #cbd5e1;
     border-radius: 7px;
-    background: #fff;
+    background: #ffffff;
     padding: 10px 12px;
     color: #17293c;
     min-width: 0;
+    cursor: pointer;
 }
 
 select:focus {
     outline: 2px solid #9dc4ee;
     border-color: #6597cc;
+}
+
+select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
