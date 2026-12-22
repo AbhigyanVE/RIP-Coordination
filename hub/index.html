@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RIP Coordination · Admin Hub</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --text:#e2e8f0; --muted:#94a3b8;
+          --client:#22c55e; --cam:#f59e0b; --bdm:#818cf8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,sans-serif; background:radial-gradient(circle at 20% 0%,#1e1b4b,var(--bg) 55%); color:var(--text); min-height:100vh; }
+  header { display:flex; justify-content:space-between; align-items:center; padding:26px 40px 10px; flex-wrap:wrap; gap:12px; }
+  h1 { margin:0; font-size:26px; letter-spacing:.3px; }
+  h1 small { display:block; font-size:13px; color:var(--muted); font-weight:400; margin-top:4px; }
+  .pills { display:flex; gap:8px; }
+  .pill { padding:6px 12px; border-radius:999px; background:var(--card); border:1px solid var(--line); font-size:13px; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#ef4444; margin-right:6px; }
+  .dot.up { background:#22c55e; box-shadow:0 0 8px #22c55e; }
+  main { padding:16px 40px 40px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; position:relative; overflow:hidden; }
+  .card::before { content:""; position:absolute; inset:0 0 auto 0; height:4px; background:var(--accent); }
+  .card h2 { margin:0 0 4px; font-size:19px; display:flex; align-items:center; gap:10px; }
+  .icon { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:color-mix(in srgb,var(--accent) 20%,transparent); color:var(--accent); font-weight:700; }
+  .card p { color:var(--muted); font-size:14px; margin:6px 0 16px; }
+  label { display:block; font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin:12px 0 6px; }
+  select, input { width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#0f172a; color:var(--text); font:inherit; }
+  .btn { display:inline-block; border:0; border-radius:10px; padding:10px 16px; font:inherit; font-weight:600; cursor:pointer; background:var(--accent); color:#0f172a; text-decoration:none; }
+  .btn.ghost { background:transparent; color:var(--text); border:1px solid var(--line); font-weight:500; }
+  .btn.small { padding:6px 10px; font-size:13px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .client { --accent:var(--client); } .cam { --accent:var(--cam); } .bdm { --accent:var(--bdm); }
+  section { margin-top:28px; }
+  section h3 { font-size:17px; margin:0 0 12px; display:flex; justify-content:space-between; align-items:center; }
+  table { width:100%; border-collapse:collapse; background:var(--card); border-radius:14px; overflow:hidden; border:1px solid var(--line); }
+  th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--line); font-size:14px; vertical-align:top; }
+  th { color:var(--muted); font-weight:500; font-size:12px; text-transform:uppercase; letter-spacing:.5px; }
+  .tag { padding:2px 8px; border-radius:999px; font-size:12px; background:#334155; }
+  .tag.open { background:#1e3a8a; } .tag.assigned { background:#14532d; } .tag.paid { background:#713f12; }
+  .raises { color:var(--muted); font-size:13px; }
+  .raises b { color:var(--text); }
+  .links { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px; }
+  .links a { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; color:var(--text); text-decoration:none; font-size:14px; }
+  .links a span { display:block; color:var(--muted); font-size:12px; margin-top:2px; }
+  .links a:hover { border-color:var(--bdm); }
+  #toast { position:fixed; bottom:20px; right:20px; background:#334155; padding:12px 16px; border-radius:10px; display:none; }
+  .empty { padding:24px; text-align:center; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>RIP Coordination · Admin Hub<small>Pick a persona and open its portal already signed in. Local demo only.</small></h1>
+  <div class="pills">
+    <span class="pill"><span class="dot" id="st-client"></span>Client</span>
+    <span class="pill"><span class="dot" id="st-cam"></span>CAM</span>
+    <span class="pill"><span class="dot" id="st-bdm"></span>BDM/TL</span>
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+    <div class="card client">
+      <h2><span class="icon">C</span>Client</h2>
+      <p>Clients post requirements. Pick any client account and open their portal.</p>
+      <label>Client account</label>
+      <select id="client-select"></select>
+      <div class="row">
+        <button class="btn" onclick="openClient()">Open as this client</button>
+        <a class="btn ghost" href="http://localhost:8000/portal/" target="_blank">Login page</a>
+      </div>
+    </div>
+
+    <div class="card cam">
+      <h2><span class="icon">M</span>CAM</h2>
+      <p>The CAM reviews requirements and publishes leads. Pick who you are acting as: publishing and assigning below are recorded under that name.</p>
+      <label>CAM</label>
+      <select id="cam-select" onchange="loadLeads()"></select>
+      <div class="row">
+        <a class="btn" href="http://localhost:8001/portal/" target="_blank">Open CAM portal</a>
+        <button class="btn ghost" onclick="openBdm('cam')">CAM's mailbox</button>
+        <a class="btn ghost" href="http://localhost:8001/docs" target="_blank">API docs</a>
+      </div>
+    </div>
+
+    <div class="card bdm">
+      <h2><span class="icon">B</span>BDM / TL</h2>
+      <p>BDMs and TLs raise hands on leads and mail the CAM. Narrow by role or skill, then pick a person.</p>
+      <div class="row" style="margin:0">
+        <div style="flex:1"><label>Role</label><select id="bdm-role" onchange="fillBdms()"><option value="">All</option><option>BDM</option><option>TL</option></select></div>
+        <div style="flex:1"><label>Skill</label><select id="bdm-skill" onchange="fillBdms()"></select></div>
+      </div>
+      <label>Person</label>
+      <select id="bdm-select"></select>
+      <div class="row">
+        <button class="btn" onclick="openBdm('bdm')">Open as this BDM/TL</button>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <h3><span>Leads <span id="leads-for" class="raises"></span></span>
+      <span class="row" style="margin:0">
+        <label style="margin:0;display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:13px"><input type="checkbox" id="only-mine" onchange="loadLeads()" style="width:auto"> Only this CAM's leads</label>
+        <button class="btn ghost small" onclick="publishAll()">Publish all pending requirements</button>
+        <button class="btn ghost small" onclick="loadLeads()">Refresh</button>
+      </span>
+    </h3>
+    <table>
+      <thead><tr><th>Lead</th><th>Requirement</th><th>Status</th><th>Hands raised (earliest first)</th><th></th></tr></thead>
+      <tbody id="leads"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h3>All URLs</h3>
+    <div class="links">
+      <a href="http://localhost:8000/portal/" target="_blank">Client portal<span>localhost:8000/portal/</span></a>
+      <a href="http://localhost:8000/docs" target="_blank">Client API docs<span>localhost:8000/docs</span></a>
+      <a href="http://localhost:8001/portal/" target="_blank">CAM portal<span>localhost:8001/portal/</span></a>
+      <a href="http://localhost:8001/docs" target="_blank">CAM API docs<span>localhost:8001/docs</span></a>
+      <a href="http://localhost:8002/login" target="_blank">BDM/TL portal<span>localhost:8002</span></a>
+      <a href="http://localhost:8003/" target="_blank">This hub<span>localhost:8003</span></a>
+    </div>
+  </section>
+</main>
+
+<form id="bdm-form" method="post" target="_blank" style="display:none">
+  <input name="role"><input name="username"><input name="password">
+</form>
+<div id="toast"></div>
+
+<script>
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let P = null;
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 3500);
+}
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || r.statusText);
+  return data;
+}
+
+async function loadStatus() {
+  const s = await api("/api/status");
+  for (const k of ["client", "cam", "bdm"]) document.getElementById("st-" + k).classList.toggle("up", s[k]);
+}
+
+async function loadPersonas() {
+  P = await api("/api/personas");
+  document.getElementById("client-select").innerHTML =
+    P.clients.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  document.getElementById("cam-select").innerHTML = P.cams.map(n => `<option>${esc(n)}</option>`).join("");
+  const skills = [...new Set(P.bdms.map(b => b.technology))].sort();
+  document.getElementById("bdm-skill").innerHTML = `<option value="">All</option>` + skills.map(t => `<option>${esc(t)}</option>`).join("");
+  fillBdms();
+  loadLeads();
+}
+
+function fillBdms() {
+  const role = document.getElementById("bdm-role").value, skill = document.getElementById("bdm-skill").value;
+  const list = P.bdms.filter(b => (!role || b.role === role) && (!skill || b.technology === skill))
+                     .sort((a, b) => a.name.localeCompare(b.name));
+  document.getElementById("bdm-select").innerHTML = list.length
+    ? list.map(b => `<option value="${esc(b.bdm_id)}">${esc(b.name)} (${esc(b.role)}, ${esc(b.technology)})</option>`).join("")
+    : `<option value="">Nobody matches</option>`;
+}
+
+const cam = () => document.getElementById("cam-select").value || "Admin";
+
+async function openClient() {
+  const id = document.getElementById("client-select").value;
+  try { window.open((await api("/api/client-link/" + encodeURIComponent(id))).url, "_blank"); }
+  catch (e) { toast(e.message); }
+}
+
+function openBdm(kind) {
+  const f = document.getElementById("bdm-form");
+  f.action = P.bdm_login.url;
+  if (kind === "cam") {
+    f.role.value = "cam"; f.username.value = P.bdm_login.cam_user; f.password.value = P.bdm_login.cam_password;
+  } else {
+    const id = document.getElementById("bdm-select").value;
+    if (!id) return toast("Pick a BDM/TL first");
+    f.role.value = "bdm"; f.username.value = id; f.password.value = P.bdm_login.password;
+  }
+  f.submit();
+}
+
+async function loadLeads() {
+  const body = document.getElementById("leads");
+  try {
+    let leads = await api("/api/leads");
+    const mine = document.getElementById("only-mine").checked;
+    if (mine) leads = leads.filter(l => l.cam_name === cam());
+    document.getElementById("leads-for").textContent = `· acting as ${cam()}`;
+    const names = Object.fromEntries((P ? P.bdms : []).map(b => [b.bdm_id, b.name]));
+    const who = id => names[id] || id;
+    if (!leads.length) { body.innerHTML = `<tr><td colspan="5" class="empty">${mine ? "This CAM has no leads yet." : "No leads yet. Publish requirements in the CAM portal, or use “Publish all”."}</td></tr>`; return; }
+    body.innerHTML = leads.map(l => {
+      const raises = l.hand_raises.sort((a, b) => a.raised_at.localeCompare(b.raised_at))
+        .map((h, i) => `${i === 0 ? "<b>" : ""}${esc(who(h.bdm_id))}${i === 0 ? "</b>" : ""} <span>${esc(h.raised_at.slice(11))}</span>`).join(", ");
+      let actions = "";
+      if (l.status === "open" && l.hand_raises.length) actions = `<button class="btn small" style="--accent:var(--cam)" onclick="act('${esc(l.lead_id)}','assign')">Assign first come</button>`;
+      if (l.status === "assigned") actions = `<button class="btn ghost small" onclick="act('${esc(l.lead_id)}','release')">Release</button> <button class="btn small" style="--accent:var(--client)" onclick="act('${esc(l.lead_id)}','mark-paid')">Mark paid</button>`;
+      return `<tr><td>${esc(l.lead_id)}</td><td>${esc(l.title)}<div class="raises">${esc(l.req_id)} · ${esc(l.technology)} · CAM ${esc(l.cam_name)}</div></td>
+        <td><span class="tag ${esc(l.status)}">${esc(l.status)}</span>${l.assigned_to ? `<div class="raises">to <b>${esc(who(l.assigned_to))}</b></div>` : ""}</td>
+        <td class="raises">${raises || "none yet"}</td><td style="white-space:nowrap">${actions}</td></tr>`;
+    }).join("");
+  } catch (e) { body.innerHTML = `<tr><td colspan="5" class="empty">${esc(e.message)}</td></tr>`; }
+}
+
+async function act(id, action) {
+  try { await api(`/api/leads/${encodeURIComponent(id)}/${action}?cam=${encodeURIComponent(cam())}`, {method: "POST"}); toast(`${id}: ${action} done`); }
+  catch (e) { toast(e.message); }
+  loadLeads();
+}
+
+async function publishAll() {
+  try { toast(`Published ${(await api("/api/requirements/publish-all?cam=" + encodeURIComponent(cam()), {method: "POST"})).published} requirement(s)`); }
+  catch (e) { toast(e.message); }
+  loadLeads();
+}
+
+loadStatus(); loadPersonas();
+setInterval(loadStatus, 10000); setInterval(() => P && loadLeads(), 15000);
+</script>
+</body>
+</html>

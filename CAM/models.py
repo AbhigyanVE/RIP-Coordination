@@ -72,6 +72,7 @@ class Requirement(BaseModel):
     client_name: str
     title: str
     description: str
+    primary_technology: str = ""
     technology: str
     created_at: str
     user_id: str = Field(default="", description="Client portal account id of the submitter")
@@ -113,6 +114,8 @@ class Lead(BaseModel):
     client_email: str = ""
     title: str = ""
     technology: str = ""
+    primary_technology: str = ""
+    description: str = ""
     hand_raise_count: int = 0
     communication_status: str
 

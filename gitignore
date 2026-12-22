@@ -1,0 +1,19 @@
+<!-- # secrets
+.env
+*.env
+!.env.example -->
+
+# python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# client runtime files
+client/data/requirement_sequence.txt
+client/data/requirements_backup_*.csv
+
+# editors and logs
+.vscode/
+.idea/
+*.log

@@ -47,9 +47,9 @@
     <div class="brand">RIP Coordination</div>
     <div class="who"><b>{{ me.name }}</b>{{ me.role }}{% if me.tech %} · {{ me.tech }}{% endif %}<br>{{ me.email }}</div>
     <a class="btn" href="/compose">+ Compose</a>
+    {% if me.id != 'CAM' %}<a href="/requirements" class="{{ 'on' if active == 'leads' }}">Open leads</a>{% endif %}
     <a href="/mail" class="{{ 'on' if folder == 'inbox' }}">Inbox</a>
     <a href="/mail?folder=sent" class="{{ 'on' if folder == 'sent' }}">Sent</a>
-    {% if me.id != 'CAM' %}<a href="/requirements">Requirements</a>{% endif %}
     <a class="out" href="/logout">Log out</a>
   </nav>
   <main>{% block main %}{% endblock %}</main>

@@ -1,28 +1,50 @@
 {% extends "base.html" %}
 {% block main %}
-<h1>Requirements from CAM</h1>
+<h1>Open leads</h1>
 {% if error %}<div class="err">{{ error }}</div>{% endif %}
+{% if msg %}<div class="err" style="background:#eef2ff;color:#4338ca">{{ msg }}</div>{% endif %}
+<p style="margin:0 0 14px;color:#6b7280">All open leads. Your skill ({{ me.tech }}) comes first, then the other skills A to Z. You can raise your hand on any of them.</p>
 <div class="card">
-  {% for r in reqs %}
-  <div class="row">
-    <div class="who2">{{ r.req_id }} · {{ r.client_name }}</div>
-    <div class="subj">{{ r.title }} <span class="tag gray">{{ r.technology }}</span>
-      <span>· {{ r.raised_by | length }} hand(s) raised</span></div>
-    <div>
-      {% if r.assigned_to == me.id %}
-        <span class="tag green">Assigned to you</span>
-        <a class="button small" href="/compose?to={{ cam | urlencode }}&subject={{ ('About ' ~ r.req_id ~ ': ' ~ r.title) | urlencode }}&req_id={{ r.req_id }}">Email CAM</a>
-      {% elif r.assigned_to %}
-        <span class="tag gray">Assigned to {{ r.assigned_to }}</span>
-      {% elif me.id in r.raised_by %}
-        <span class="tag">Hand raised</span>
+  {% for l in leads %}
+  <div class="row" style="align-items:flex-start{% if l.match %};background:#f0fdf4{% endif %}">
+    <div class="who2">{{ l.req_id }} · {{ l.client_name }}<br><span class="time">{{ l.lead_id }} · posted {{ l.posted_at }}</span></div>
+    <div class="subj">{{ l.title }}
+      <span class="tag gray">{{ l.skill }}</span>
+      {% if l.match %}<span class="tag green">Your skill</span>{% endif %}
+      <span>· {{ l.hand_raise_count }} hand(s) raised</span>
+      {% if l.technology and l.technology != l.skill %}<div style="color:#6b7280;font-size:13px;margin-top:2px">{{ l.technology }}</div>{% endif %}
+      {% if l.description %}<div style="color:#6b7280;font-size:14px;margin-top:4px">{{ l.description }}</div>{% endif %}
+    </div>
+    <div style="white-space:nowrap">
+      {% if l.my_status %}
+        <span class="tag">Hand raised · waiting for CAM</span>
       {% else %}
-        <form method="post" action="/requirements/{{ r.req_id }}/raise" style="display:inline"><button class="small">Raise hand</button></form>
+        <form method="post" action="/requirements/{{ l.lead_id }}/raise" style="display:inline"><button class="small">Raise hand</button></form>
       {% endif %}
     </div>
   </div>
   {% else %}
-  {% if not error %}<div class="empty">No requirements yet</div>{% endif %}
+  {% if not error %}<div class="empty">No open leads right now. Leads appear here once a CAM publishes a requirement.</div>{% endif %}
   {% endfor %}
 </div>
+
+{% if past %}
+<h1 style="margin-top:28px;font-size:18px">Your earlier hand raises</h1>
+<div class="card">
+  {% for l in past %}
+  <div class="row">
+    <div class="who2">{{ l.req_id }} · {{ l.client_name }}</div>
+    <div class="subj">{{ l.title }} <span class="tag gray">{{ l.skill }}</span></div>
+    <div style="white-space:nowrap">
+      {% if l.assigned_to == me.id %}
+        <span class="tag green">Assigned to you{% if l.status == "paid" %} · paid{% endif %}</span>
+        <a class="button small" href="/compose?to={{ cam | urlencode }}&subject={{ ('About ' ~ l.req_id ~ ': ' ~ l.title) | urlencode }}&req_id={{ l.req_id }}">Email CAM</a>
+      {% else %}
+        <span class="tag gray">Not selected</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
 {% endblock %}

@@ -107,6 +107,8 @@ class Snapshot:
             "client_email": req.get("client_email", ""),
             "title": req.get("title", ""),
             "technology": req.get("technology", ""),
+            "primary_technology": req.get("primary_technology", ""),
+            "description": req.get("description", ""),
             "hand_raise_count": count,
             "communication_status": communication_status(lead["status"], count, email_status),
         }

@@ -30,7 +30,7 @@ CLIENT_ENV_FILE = CAM_DIR.parent / "client" / ".env"
 INTEGRATION_PATH = "/api/integration/requirements"
 
 # Field names the rest of the CAM portal uses for a requirement.
-FIELDS = ["req_id", "client_name", "title", "description", "technology", "created_at",
+FIELDS = ["req_id", "client_name", "title", "description", "primary_technology", "technology", "created_at",
           "user_id", "client_username", "client_email"]
 
 IST = timezone(timedelta(hours=5, minutes=30), "Asia/Kolkata")

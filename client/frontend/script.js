@@ -11,6 +11,16 @@ const $ = id => document.getElementById(id);
 const tokenKey = "client_portal_token";
 const nameKey = "client_portal_name";
 
+// Admin hub sign-in (local demo): requirements.html#sso=<token>&name=<name>
+(() => {
+    const sso = new URLSearchParams(location.hash.slice(1));
+    if (sso.get("sso")) {
+        sessionStorage.setItem(tokenKey, sso.get("sso"));
+        sessionStorage.setItem(nameKey, sso.get("name") || "");
+        history.replaceState(null, "", location.pathname);
+    }
+})();
+
 const page = document.body.dataset.page;
 
 const fields = [
