@@ -3,8 +3,13 @@ const $ = id => document.getElementById(id);
 const tokenKey = "client_portal_token";
 const nameKey = "client_portal_name";
 const page = document.body.dataset.page;
-const fields = ["client_name", "title", "description", "technology"];
-
+const fields = [
+    "client_name",
+    "title",
+    "description",
+    "primary_technology",
+    "technology"
+];
 function message(id, text = "", error = false) {
   const el = $(id);
   el.textContent = text;
@@ -175,7 +180,9 @@ function initRequirements() {
       desc.className = "desc";
       desc.textContent = row.description;
       titleCell.append(heading, desc);
-      cell(row.technology);
+      cell(
+    row.primary_technology + " — " + row.technology
+);
       cell(row.created_at);
       const actionCell = cell("");
       const actions = document.createElement("div");

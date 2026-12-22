@@ -66,3 +66,18 @@ td strong{display:block;white-space:pre-wrap}
 dialog{width:min(520px,calc(100% - 32px));max-height:90vh;border:1px solid var(--border);border-radius:14px;padding:24px;color:#182735}
 dialog::backdrop{background:#13294375}
 @media(max-width:600px){.topbar-inner{padding:12px 16px}.workspace{padding:22px 12px}.account{gap:6px}.account span{display:none}.panel{padding:16px}.list-panel{padding:0}.list-header{padding:16px}.field-grid{grid-template-columns:1fr}.auth-card{padding:24px}.form-actions{align-items:stretch}.form-actions button{width:100%}}
+select {
+    font: inherit;
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #fff;
+    padding: 10px 12px;
+    color: #17293c;
+    min-width: 0;
+}
+
+select:focus {
+    outline: 2px solid #9dc4ee;
+    border-color: #6597cc;
+}

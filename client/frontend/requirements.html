@@ -57,6 +57,31 @@
     <form id="edit-form">
       <div class="section-title"><h2>Edit requirement <span id="edit-id"></span></h2><button class="secondary" type="button" id="close-edit">Close</button></div>
       <label>Client name<input name="client_name" required maxlength="150"></label>
+      <label>
+    Primary Technology
+
+    <select name="primary_technology" required>
+
+        <option value="">Select Primary Technology</option>
+
+        <option value="PHP">PHP</option>
+
+        <option value="Java">Java</option>
+
+        <option value="AI">AI</option>
+
+        <option value="Python">Python</option>
+
+        <option value=".NET">.NET</option>
+
+        <option value="React">React</option>
+
+        <option value="Mobile">Mobile</option>
+
+        <option value="Other">Other</option>
+
+    </select>
+</label>
       <label>Title<input name="title" required maxlength="255"></label>
       <label>Technology<input name="technology" required maxlength="150"></label>
       <label>Description<textarea name="description" required maxlength="20000" rows="5"></textarea></label>

@@ -8,121 +8,133 @@ from datetime import datetime
 
 BASE_DIR = Path(__file__).resolve().parent
 
-USERS_FILE = BASE_DIR / "data" / "users.csv"
-
-REQUIREMENTS_FILE = (
-    BASE_DIR / "data" / "requirements.csv"
-)
+CSV_FILE = BASE_DIR / "data" / "requirements.csv"
 
 
-# Read users
-with open(
-    USERS_FILE,
-    "r",
-    encoding="utf-8-sig",
-    newline=""
-) as file:
-
-    users = list(csv.DictReader(file))
-
-
-# Map client names to user IDs
-user_mapping = {}
-
-for user in users:
-
-    name = user["name"].strip().casefold()
-
-    user_mapping.setdefault(
-        name, []
-    ).append(user["id"])
-
-
-valid_user_ids = {
-    user["id"] for user in users
+ALLOWED_TECHNOLOGIES = {
+    "PHP",
+    "Java",
+    "AI",
+    "Python",
+    ".NET",
+    "React",
+    "Mobile",
+    "Other"
 }
 
 
-# Read requirements
-with open(
-    REQUIREMENTS_FILE,
-    "r",
-    encoding="utf-8-sig",
-    newline=""
-) as file:
-
-    requirements = list(csv.DictReader(file))
-
-
-# Assign user IDs
-unmatched = []
-
-for requirement in requirements:
-
-    existing_id = requirement.get(
-        "user_id", ""
-    ).strip()
-
-    if existing_id in valid_user_ids:
-        continue
-
-    client_name = requirement[
-        "client_name"
-    ].strip().casefold()
-
-    matching_ids = user_mapping.get(
-        client_name, []
-    )
-
-    if len(matching_ids) == 1:
-
-        requirement["user_id"] = matching_ids[0]
-
-    else:
-
-        unmatched.append(
-            requirement["req_id"]
-        )
-
-
-if unmatched:
-
-    print("Could not safely match:", unmatched)
-
-    print("Migration stopped. Original CSV unchanged.")
-
-    raise SystemExit(1)
-
-
-# Updated CSV columns
-fields = [
+FIELDS = [
     "req_id",
     "user_id",
     "client_name",
     "title",
     "description",
+    "primary_technology",
     "technology",
     "created_at"
 ]
 
 
-# Create backup
+def identify_primary_technology(technology):
+
+    first_skill = (
+        technology.split(",")[0]
+        .strip()
+        .casefold()
+    )
+
+    mapping = {
+        "php": "PHP",
+        "laravel": "PHP",
+        "wordpress": "PHP",
+
+        "java": "Java",
+        "spring boot": "Java",
+
+        "ai": "AI",
+        "artificial intelligence": "AI",
+        "openai": "AI",
+        "machine learning": "AI",
+
+        "python": "Python",
+        "django": "Python",
+        "fastapi": "Python",
+        "flask": "Python",
+
+        ".net": ".NET",
+        "asp.net": ".NET",
+        "asp.net core": ".NET",
+        "c#": ".NET",
+
+        "react": "React",
+        "react.js": "React",
+        "reactjs": "React",
+
+        "mobile": "Mobile",
+        "flutter": "Mobile",
+        "android": "Mobile",
+        "kotlin": "Mobile",
+        "react native": "Mobile",
+        "ios": "Mobile",
+        "swift": "Mobile"
+    }
+
+    return mapping.get(first_skill, "Other")
+
+
+with open(
+    CSV_FILE,
+    "r",
+    encoding="utf-8-sig",
+    newline=""
+) as file:
+
+    reader = csv.DictReader(file)
+
+    expected_old_fields = [
+        field for field in FIELDS
+        if field != "primary_technology"
+    ]
+
+    if reader.fieldnames not in [
+        expected_old_fields,
+        FIELDS
+    ]:
+        raise RuntimeError(
+            "Unexpected CSV structure."
+        )
+
+    requirements = list(reader)
+
+
+for requirement in requirements:
+
+    existing = requirement.get(
+        "primary_technology",
+        ""
+    )
+
+    if existing not in ALLOWED_TECHNOLOGIES:
+
+        requirement["primary_technology"] = (
+            identify_primary_technology(
+                requirement["technology"]
+            )
+        )
+
+
 timestamp = datetime.now().strftime(
     "%Y%m%d_%H%M%S_%f"
 )
 
-backup_file = REQUIREMENTS_FILE.with_name(
+backup = CSV_FILE.with_name(
     f"requirements_backup_{timestamp}.csv"
 )
 
-shutil.copy2(
-    REQUIREMENTS_FILE,
-    backup_file
-)
+shutil.copy2(CSV_FILE, backup)
 
+temp_file = CSV_FILE.with_suffix(".tmp")
 
-# Write updated requirements
-temp_file = REQUIREMENTS_FILE.with_suffix(".tmp")
 
 with open(
     temp_file,
@@ -133,7 +145,7 @@ with open(
 
     writer = csv.DictWriter(
         file,
-        fieldnames=fields
+        fieldnames=FIELDS
     )
 
     writer.writeheader()
@@ -141,16 +153,16 @@ with open(
     writer.writerows(requirements)
 
 
-os.replace(
-    temp_file,
-    REQUIREMENTS_FILE
-)
+os.replace(temp_file, CSV_FILE)
 
 
-print("Migration completed successfully!")
+print("Migration completed successfully.")
 
 print(
-    f"Total requirements updated: {len(requirements)}"
+    f"Requirements updated: {len(requirements)}"
 )
 
-print(f"Backup saved: {backup_file}")
+print(
+    "Review the generated primary technologies "
+    "before enabling BDM routing."
+)

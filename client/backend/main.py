@@ -54,8 +54,11 @@ async def lifespan(application: FastAPI):
 
 app = FastAPI(
     title="Client Requirement Portal",
-    description="Client requirements using CSV storage",
-    version="1.0.0",
+    description=(
+        "Client requirement management "
+        "and portal integration"
+    ),
+    version="1.1.0",
     lifespan=lifespan
 )
 
@@ -78,7 +81,10 @@ def root():
 # HELPER: CHECK REQUIREMENT OWNERSHIP
 # =====================================
 
-def belongs_to_user(requirement, current_user):
+def belongs_to_user(
+    requirement,
+    current_user
+):
 
     return (
         str(requirement.get("user_id", ""))
@@ -98,7 +104,7 @@ def register(data: RegisterRequest):
 
     name = data.name.strip()
 
-    email = data.email.lower()
+    email = data.email.strip().lower()
 
     if not name:
 
@@ -123,7 +129,7 @@ def register(data: RegisterRequest):
         users = get_users()
 
         if any(
-            user["email"] == email
+            user["email"].lower() == email
             for user in users
         ):
 
@@ -133,17 +139,11 @@ def register(data: RegisterRequest):
             )
 
         new_user = {
-
             "id": generate_user_id(users),
-
             "name": name,
-
             "email": email,
-
             "password_hash": hashed_password,
-
             "is_active": "true",
-
             "created_at": current_time()
         }
 
@@ -152,15 +152,10 @@ def register(data: RegisterRequest):
         save_users(users)
 
     return {
-
         "message": "Registration successful",
-
         "user": {
-
             "id": new_user["id"],
-
             "name": new_user["name"],
-
             "email": new_user["email"]
         }
     }
@@ -175,45 +170,35 @@ def login(data: LoginRequest):
 
     users = get_users()
 
-    user = next(
+    email = data.email.strip().lower()
 
+    user = next(
         (
             item for item in users
-            if item["email"] == data.email.lower()
+            if item["email"].lower() == email
         ),
-
         None
     )
 
     password_hash = (
-
         user["password_hash"]
-
         if user
-
         else DUMMY_PASSWORD_HASH
     )
 
     valid_password = verify_password(
-
         data.password,
-
         password_hash
     )
 
     if (
-
         not user
-
         or not valid_password
-
         or user["is_active"].lower() != "true"
     ):
 
         raise HTTPException(
-
             status_code=401,
-
             detail="Invalid email or password"
         )
 
@@ -222,19 +207,12 @@ def login(data: LoginRequest):
     )
 
     return {
-
         "message": "Login successful",
-
         "access_token": access_token,
-
         "token_type": "bearer",
-
         "user": {
-
             "id": int(user["id"]),
-
             "name": user["name"],
-
             "email": user["email"]
         }
     }
@@ -245,18 +223,12 @@ def login(data: LoginRequest):
 # =====================================
 
 @app.post(
-
     "/api/requirements",
-
     response_model=list[RequirementResponse],
-
     status_code=201
 )
 def create_requirements(
-
-    data: RequirementCreate
-    | list[RequirementCreate],
-
+    data: RequirementCreate | list[RequirementCreate],
     current_user=Depends(get_current_user)
 ):
 
@@ -267,9 +239,7 @@ def create_requirements(
     if not data or len(data) > 100:
 
         raise HTTPException(
-
             status_code=400,
-
             detail="Submit between 1 and 100 requirements"
         )
 
@@ -280,16 +250,12 @@ def create_requirements(
         requirements = get_requirements()
 
         requirement_ids = generate_requirement_ids(
-
             requirements,
-
             len(data)
         )
 
         for req_id, item in zip(
-
             requirement_ids,
-
             data
         ):
 
@@ -297,14 +263,18 @@ def create_requirements(
 
                 "req_id": req_id,
 
-                # Automatically assign logged-in user.
-                "user_id": str(current_user["id"]),
+                "user_id": str(
+                    current_user["id"]
+                ),
 
                 "client_name": item.client_name,
 
                 "title": item.title,
 
                 "description": item.description,
+
+                "primary_technology":
+                    item.primary_technology,
 
                 "technology": item.technology,
 
@@ -329,31 +299,23 @@ def create_requirements(
 # =====================================
 
 @app.get(
-
     "/api/requirements",
-
     response_model=list[RequirementResponse]
 )
 def list_requirements(
-
     current_user=Depends(get_current_user)
 ):
 
     requirements = get_requirements()
 
-    user_requirements = [
-
+    return [
         requirement
-
         for requirement in requirements
-
         if belongs_to_user(
             requirement,
             current_user
         )
     ]
-
-    return user_requirements
 
 
 # =====================================
@@ -361,15 +323,11 @@ def list_requirements(
 # =====================================
 
 @app.get(
-
     "/api/requirements/{req_id}",
-
     response_model=RequirementResponse
 )
 def get_requirement(
-
     req_id: str,
-
     current_user=Depends(get_current_user)
 ):
 
@@ -378,7 +336,6 @@ def get_requirement(
     for requirement in requirements:
 
         if (
-
             requirement["req_id"] == req_id
 
             and belongs_to_user(
@@ -390,9 +347,7 @@ def get_requirement(
             return requirement
 
     raise HTTPException(
-
         status_code=404,
-
         detail="Requirement not found"
     )
 
@@ -402,17 +357,12 @@ def get_requirement(
 # =====================================
 
 @app.put(
-
     "/api/requirements/{req_id}",
-
     response_model=RequirementResponse
 )
 def update_requirement(
-
     req_id: str,
-
     data: RequirementUpdate,
-
     current_user=Depends(get_current_user)
 ):
 
@@ -423,7 +373,6 @@ def update_requirement(
         for requirement in requirements:
 
             if (
-
                 requirement["req_id"] == req_id
 
                 and belongs_to_user(
@@ -432,7 +381,6 @@ def update_requirement(
                 )
             ):
 
-                # Only updates the allowed requirement fields.
                 requirement.update(
                     data.model_dump()
                 )
@@ -444,9 +392,7 @@ def update_requirement(
                 return requirement
 
     raise HTTPException(
-
         status_code=404,
-
         detail="Requirement not found"
     )
 
@@ -459,9 +405,7 @@ def update_requirement(
     "/api/requirements/{req_id}"
 )
 def delete_requirement(
-
     req_id: str,
-
     current_user=Depends(get_current_user)
 ):
 
@@ -470,13 +414,9 @@ def delete_requirement(
         requirements = get_requirements()
 
         updated_requirements = [
-
             requirement
-
             for requirement in requirements
-
             if not (
-
                 requirement["req_id"] == req_id
 
                 and belongs_to_user(
@@ -486,12 +426,13 @@ def delete_requirement(
             )
         ]
 
-        if len(updated_requirements) == len(requirements):
+        if (
+            len(updated_requirements)
+            == len(requirements)
+        ):
 
             raise HTTPException(
-
                 status_code=404,
-
                 detail="Requirement not found"
             )
 
@@ -500,9 +441,7 @@ def delete_requirement(
         )
 
     return {
-
         "message": "Requirement deleted successfully",
-
         "req_id": req_id
     }
 
@@ -512,44 +451,16 @@ def delete_requirement(
 # =====================================
 
 @app.get(
-
     "/api/integration/requirements",
-
     response_model=list[IntegrationRequirementResponse],
-
     dependencies=[Depends(verify_api_key)]
 )
 def integration_requirements():
 
-    # Second portal can retrieve all client requirements,
-    # with the submitting client's name and email
-    # (never the password hash).
-    users_by_id = {
+    # Integration API returns all requirements.
+    # Protected using X-API-Key authentication.
 
-        str(user["id"]): user
-
-        for user in get_users()
-    }
-
-    results = []
-
-    for requirement in get_requirements():
-
-        user = users_by_id.get(
-            str(requirement.get("user_id", "")),
-            {}
-        )
-
-        results.append({
-
-            **requirement,
-
-            "client_username": user.get("name", ""),
-
-            "client_email": user.get("email", "")
-        })
-
-    return results
+    return get_requirements()
 
 
 # =====================================
@@ -557,22 +468,15 @@ def integration_requirements():
 # =====================================
 
 FRONTEND_DIR = (
-
     Path(__file__).resolve().parent.parent
-
     / "frontend"
 )
 
 app.mount(
-
     "/portal",
-
     StaticFiles(
-
         directory=str(FRONTEND_DIR),
-
         html=True
     ),
-
     name="portal"
 )

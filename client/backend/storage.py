@@ -45,13 +45,13 @@ USER_FIELDS = [
 # =====================================
 # REQUIREMENT CSV STRUCTURE
 # =====================================
-
 REQUIREMENT_FIELDS = [
     "req_id",
     "user_id",
     "client_name",
     "title",
     "description",
+    "primary_technology",
     "technology",
     "created_at"
 ]
